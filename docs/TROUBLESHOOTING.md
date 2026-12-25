@@ -86,6 +86,15 @@ npm audit fix --force。
 
 兑换前会重新查询并比对快照。拒绝权限、快照变化、uncertain 或任何失败都不会自动重试。
 
+## 上下文压缩（context 组）
+
+- 手动确认后仍提示 `requireNudge`：检查 `BILI_CONFIG_FILE` 和 `~/.config/opencode/billion-context-guarded.json` 是否生效，见[独立配置说明](../plugins/opencode-billion-context/README.md#压缩授权)。切换配置后重启服务。上游提醒可能早于 90%；缺少本轮用量时仍要求确认。
+
+- 双重压缩／压缩状态异常：确认 `opencode.jsonc` 中 `compaction.auto` 为 `false`，且没有同时运行 bili 启动器或 `bili plugin install opencode` 的原生条目；两套压缩不能并存。
+- 未见 `compress` / `acp_status` 等工具：先确认 `plugins` 里有 `opencode-billion-context` 条目、bundle 的 `node_modules` 已随 `npm ci` 还原，再重启服务（`opencode service restart`）。
+- 上游自管理的本地代理只监听 `127.0.0.1`；其日志在 `~/.local/state/billion-context/bili.log`，会话压缩状态在 `~/.local/share/billion-context/sessions/`，插件自身配置在 `~/.config/billion-context/billion-context.json`。本 bundle 不接管这些目录。
+- 停用本组与恢复原生压缩的步骤见 `plugins/opencode-billion-context/README.md`。
+
 ## Windows
 
 推荐 Node.js 26.4+（随附 OpenTUI 声明 node >=26.4.0）；低于该版本只提示，不阻塞安装。Python 3.10+ 用于 `gpt-reset-credits`，可用 OPENCODE_PYTHON 指向 Python 可执行文件；
