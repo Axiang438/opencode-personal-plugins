@@ -96,12 +96,13 @@ Set-ExecutionPolicy -Scope Process Bypass
 | `alone` | `mz-gpt-reset-credits` | 独立插件；需要 Python 3.10+ |
 | `ssh` | `opencode-ssh-workshop` | SSH 远程工作：七个角色、设备管理与远端工具；依赖 `workshop` 组，显式选择要求 OpenCode 2.0.31+ |
 | `context` | `opencode-billion-context` | 上下文压缩（OpenCode 2.0.31+，不进 `--all` 默认池）；启用前需关闭原生自动压缩 |
+| `wallpaper` | `opencode-wallpaper` | [壁纸管理器](plugins/opencode-wallpaper/README.md)：首次安装预选，功能默认关闭，输入 `/wallpaper` 配置；支持 Linux Terminator 和 Windows Terminal 正式版（原生 PowerShell、CMD） |
 
 侧栏卡片与组件组在同一个彩色分组列表里选择：`↑↓` 移动、空格勾选、`Enter` 确认。勾选任意卡片会自动点亮「侧栏」并带上宿主 `mz-opencode-sidebar-host-zh`、额度后台 `mz-opencode-quota-zh` 与共享会话统计 `mz-opencode-session-data`；`sessionOverview` 与 `subagents` 另带隐藏共享库 `mz-opencode-enhanced-sidebar-zh`。取消「侧栏」会同时清空卡片。非交互安装用 `--cards official,skill` 指定（`--cards none` 只装侧栏基础），省略时默认全部卡片。
 
 `--cards official` 安装官方 MCP／待办替代卡，并在 `cli.json` 写入对应原生卡片禁用指令。需要切回 OpenCode 原生块时，重新运行安装器或手动调整 `cli.json` 的 `plugins` 指令；`/sidebar_setting` 不再提供“官方”页。
 
-`workshop`、`sidebar`、`alone` 三组可任意组合；`ssh` 组依赖 `workshop`，需同时选择，单独选择 `ssh` 会报错。侧栏基础随 `sidebar` 组安装，勾选卡片只额外补对应插件。
+`workshop`、`sidebar`、`alone`、`wallpaper` 四组可任意组合；`ssh` 组依赖 `workshop`，需同时选择，单独选择 `ssh` 会报错。侧栏基础随 `sidebar` 组安装，勾选卡片只额外补对应插件。
 `/quota` 命令随侧栏基础安装，不勾选任何卡片也可用。
 非交互环境（CI／重定向）请显式使用 `--all` 或 `--only` / `--without`，
 不带参数会报错退出而不静默全装。
