@@ -25,6 +25,7 @@
 | `mz-gpt-reset-credits` | Server | ChatGPT 重置卡查询与确认兑换 | [README.md](plugins/gpt-reset-credits/README.md) |
 | `opencode-ssh-workshop` | Server + TUI | 七个 SSH 角色、远端文件与命令工具、设备档案和 `/ssh-devices` | [README.md](plugins/opencode-ssh-workshop/README.md) |
 | `opencode-billion-context` | Server | 上下文压缩适配（billion-context）：模型主导的增量压缩与恢复 | [README.md](plugins/opencode-billion-context/README.md) |
+| `opencode-wallpaper` | TUI | 管理 Terminator 会话壁纸或 Windows Terminal 持久背景 | [README.md](plugins/opencode-wallpaper/README.md) |
 
 ## 核心设计原则
 
@@ -66,6 +67,7 @@
 
 - Node.js 与 npm（推荐 26.4+）
 - Python 3.10+（仅安装 `alone` 组的 `gpt-reset-credits` 时需要）
+- 壁纸（可选）：Linux Terminator 需要 D-Bus 和系统 Python 3 的 `configobj`、`dbus`、`gi`；Windows Terminal 正式版使用系统 Windows PowerShell，不需要 Python。
 - OpenCode（侧栏组建议 2.0.26+，`opencode-quota-zh` 固定上游 v6；显式选择 SSH 组要求 **2.0.31+**，2.0.28 不兼容，且启动时检查 `permission.assert`；`--all`／`--without` 隐式包含时版本不足会跳过 SSH）
 - SSH（可选）：需要本机 `ssh`／`scp`；远端面向可运行 Bash 的 Linux；只支持密钥或 SSH agent，不支持密码交互
 
@@ -78,6 +80,7 @@ bash install.sh --only workshop,sidebar
 bash install.sh --only workshop,ssh   # 工作流与 SSH 远程功能（2.0.31+）
 bash install.sh --only sidebar --cards official,skill   # 只装宿主与官方替代／技能卡片
 bash install.sh --only context --allow-compaction-change   # 上下文压缩（显式可选）
+bash install.sh --only wallpaper   # 仅安装壁纸管理器（Linux Terminator）
 ```
 
 Windows PowerShell：
@@ -85,6 +88,7 @@ Windows PowerShell：
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\install.ps1                   # 或 .\install.ps1 --all / --only workshop,sidebar
+.\install.ps1 --only wallpaper   # 仅安装壁纸管理器（Windows Terminal 正式版）
 ```
 
 ### 安装组
@@ -172,6 +176,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 | 命令 | 用途 |
 | --- | --- |
+| `/wallpaper` | 导入 PNG/JPEG、调整暗度、启用或关闭壁纸；选择「保存并应用」生效 |
 | `/quota` | 查看当前 Provider 额度（v6 统一窗口的额度视图） |
 | `/quota_usage` | 用量视图；可带范围 today、24h、7d、30d、90d、all、session、between YYYY-MM-DD YYYY-MM-DD |
 | `/quota_settings` | v6 设置页：进度条样式、参考线、倒计时格式、额度行名称／显隐／顺序、Provider 顺序；草稿可预览、保存或放弃 |
@@ -218,6 +223,8 @@ Workshop（`workshop` 组）把上游 Matt Pocock Skills `v1.2.3` 的 25 个 Pro
 
 ## 卸载
 
+如果启用过壁纸，请先在 `/wallpaper` 中关闭并保存。Windows Terminal 退出 OpenCode 后仍保留壁纸，需在每个启用过的终端配置中分别还原。
+
 只想停用部分功能时，重跑安装器并去掉对应组，再从 `opencode.jsonc` / `cli.json` 的 `plugins` 数组删除对应条目。
 
 完全卸载：从 `opencode.json(c)` 和 `cli.json` 的 `plugins` 列表删除本包条目，删除：
@@ -230,10 +237,11 @@ Workshop（`workshop` 组）把上游 Matt Pocock Skills `v1.2.3` 的 25 个 Pro
 
 ## 版本记录
 
-当前版本 **1.0.0**，与 `package.json` 及各插件 `package.json` 的 `version` 字段一致；root README 徽章随该版本号更新。
+整合包版本 **1.0.0**，以根目录 `package.json` 为准。各插件的版本见其各自的 `package.json`。
 
 - 公开文档只覆盖用法与核心设计原则；内部设计与讨论记录不随安装包分发，按已选组件组，对应的插件目录与说明文档才会出现在 bundle 中。
 - 新增可选 `ssh` 组，依赖 `workshop`，通过独立插件提供七个 SSH 角色与远端工具；原有默认 Agent 仍为 `tinker`。
+- 新增 `wallpaper` 组，首次安装预选，壁纸默认关闭。启用后，聊天区、代码块、输入框和侧栏自动透出终端背景。
 - OpenCode 兼容性以实际运行结果为准；升级 OpenCode 后如遇异常，先查各插件 README 或 `/sidebar-host-status`。
 
 ## 许可证与声明
