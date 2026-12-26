@@ -69,17 +69,24 @@ function walk(
 
 // OpenCode draws dialogs above a full-frame translucent scrim renderable. Locate
 // that layer structurally instead of guessing its composited colors.
-function findScrim(root: any, width: number, height: number): Scrim | undefined {
+function findLayers(root: any, width: number, height: number, panel?: Color) {
   let scrim: Scrim | undefined
+  let sidebar: Box | undefined
   const state = { order: 0 }
   walk(root, 1, (_node, opacity, order, rect, color) => {
+    // The sidebar normally has padding but no visible left border. Identify the
+    // outer right-hand panel by geometry, not a fixed column count.
+    if (rect && panel && color?.a === 255 && opacity === 1 && rect.x >= width / 2 &&
+        rect.x + rect.width === width && rect.width >= 12 && rect.height >= height * 0.75 &&
+        color.r === panel.r && color.g === panel.g && color.b === panel.b &&
+        (!sidebar || rect.x < sidebar.x)) sidebar = rect
     if (!rect || !color || color.a <= 0 || color.a >= 255 || opacity <= 0 || opacity > 1) return
     const alpha = (color.a / 255) * opacity
     if (!(alpha > 0) || alpha >= 1) return
     if (rect.x > 0 || rect.y > 0 || rect.x + rect.width < width || rect.y + rect.height < height) return
     scrim = { order, x: rect.x, y: rect.y, width: rect.width, height: rect.height, r: color.r, g: color.g, b: color.b, alpha }
   }, state)
-  return scrim
+  return { scrim, sidebar }
 }
 
 type Palette = { base: number; mode: string; colors: Color[] }
@@ -128,13 +135,15 @@ function contains(rect: Box, x: number, y: number) {
 
 export function revealBackground(context: Context) {
   const renderer = context.renderer
-  const target = RGBA.defaultBackground().buffer
+  const background = RGBA.defaultBackground()
+  const target = background.buffer
+  const white = RGBA.fromHex("#ffffff")
   const fallbacks = new Map<number, RGBABuffer | null>()
   let lastScrim = ""
 
   function paint(frame: OptimizedBuffer) {
     const base = context.theme.background.base.buffer
-    const { bg } = frame.buffers
+    const { bg, fg, char } = frame.buffers
     if (base?.length !== 4 || target.length !== 4 || !(bg instanceof Uint16Array)) return
     const width = frame.width
     const height = frame.height
@@ -144,14 +153,34 @@ export function revealBackground(context: Context) {
     const baseA = base[3] & 255
     const baseKey = colorKey(baseR, baseG, baseB)
 
-    const scrim = findScrim(renderer.root, width, height)
+    const panel = readColor(context.theme.background.raised?.base)
+    const { scrim, sidebar } = findLayers(renderer.root, width, height, panel)
     if (!scrim) {
+      const border = readColor(context.theme.border?.base)
+      const panelKey = panel && colorKey(panel.r, panel.g, panel.b)
       for (let i = 0; i < bg.length; i += 4) {
-        if ((bg[i] & 255) !== baseR || (bg[i + 1] & 255) !== baseG || (bg[i + 2] & 255) !== baseB || (bg[i + 3] & 255) !== baseA) continue
+        const key = colorKey(bg[i] & 255, bg[i + 1] & 255, bg[i + 2] & 255)
+        const alpha = bg[i + 3] & 255
+        if (!(key === baseKey && alpha === baseA) && !(key === panelKey && alpha === panel?.a)) continue
+        const glyph = char[i / 4]
+        if (border && glyph >= 0x2500 && glyph <= 0x257f &&
+            (fg[i] & 255) === border.r && (fg[i + 1] & 255) === border.g && (fg[i + 2] & 255) === border.b) {
+          fg.set(white.buffer, i)
+        }
         bg[i] = target[0]
         bg[i + 1] = target[1]
         bg[i + 2] = target[2]
         bg[i + 3] = target[3]
+      }
+      if (sidebar) {
+        const x = Math.floor(sidebar.x)
+        const end = Math.min(height, sidebar.y + sidebar.height)
+        for (let y = Math.max(0, Math.ceil(sidebar.y)); y < end; y++) {
+          const cell = y * width + x
+          if (char[cell] === 32 && bg[cell * 4 + 1] === target[1]) {
+            frame.setCell(x, y, "│", white, background)
+          }
+        }
       }
       return
     }
