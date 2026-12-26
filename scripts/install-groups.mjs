@@ -128,6 +128,7 @@ const PLUGIN_ORDER = [
   "opencode-ssh-workshop",
   "gpt-reset-credits",
   "opencode-billion-context",
+  "opencode-wallpaper",
 ]
 
 // cli.json 的卡片条目顺序沿用参考样例，与 sidebarCards.order 解耦。
@@ -217,6 +218,14 @@ export const GROUPS = [
     // 单独征得同意（交互确认或 --allow-compaction-change），拒绝则整个 context 组不装。
     opencodeExtras: `  "compaction": { "auto": false }`,
     cliEntries: "",
+  },
+  {
+    id: "wallpaper",
+    title: "壁纸管理器（Wallpaper）",
+    summary: "默认关闭，通过 /wallpaper 管理 Linux Terminator 壁纸",
+    requiresPython: false,
+    plugins: ["opencode-wallpaper"],
+    cliEntries: `    "./opencode-zh-bundle/plugins/opencode-wallpaper"`,
   },
 ]
 

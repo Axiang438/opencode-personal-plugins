@@ -320,6 +320,7 @@ const GROUP_LOOK = {
   alone: { icon: "◇", label: "独立", note: "gpt-reset-credits", color: "boldYellow" },
   ssh: { icon: "⌁", label: "SSH", note: "依赖工作流", color: "boldCyan" },
   context: { icon: "◆", label: "上下文压缩", note: "billion-context", color: "boldBlue" },
+  wallpaper: { icon: "▧", label: "壁纸管理器", note: "Wallpaper", color: "boldCyan" },
 }
 
 function buildRows() {
