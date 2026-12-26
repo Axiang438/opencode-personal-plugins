@@ -222,6 +222,7 @@ function dependencyLine(state) {
 }
 
 const GROUP_LOOK = {
+  wallpaper: { icon: "▧", label: "壁纸管理器", note: "Wallpaper", color: "boldCyan" },
   workshop: { icon: "✦", label: "工作流", note: "Matt Workshop", color: "boldCyan" },
   sidebar: { icon: "▤", label: "侧栏", note: "含宿主依赖", color: "boldMagenta" },
   alone: { icon: "◇", label: "独立", note: "gpt-reset-credits", color: "boldYellow" },

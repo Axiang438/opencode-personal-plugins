@@ -118,6 +118,7 @@ const PLUGIN_ORDER = [
   "opencode-matt-workshop",
   "opencode-ssh-workshop",
   "gpt-reset-credits",
+  "opencode-wallpaper",
 ]
 
 // cli.json 的卡片条目顺序沿用参考样例，与 sidebarCards.order 解耦。
@@ -191,6 +192,14 @@ export const GROUPS = [
       "opencode.jsonc：agents 块中的 ssh-drafter / ssh-tinker / ssh-foreman / ssh-maker / ssh-inspector / ssh-archivist / ssh-surveyor 七条",
       "cli.json：opencode-ssh-workshop 条目（TUI /ssh-devices 入口）",
     ],
+  },
+  {
+    id: "wallpaper",
+    title: "壁纸管理器（Wallpaper）",
+    summary: "默认关闭，通过 /wallpaper 管理 Terminator 或 Windows Terminal 壁纸",
+    requiresPython: false,
+    plugins: ["opencode-wallpaper"],
+    cliEntries: `    "./opencode-zh-bundle/plugins/opencode-wallpaper"`,
   },
 ]
 

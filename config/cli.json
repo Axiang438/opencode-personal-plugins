@@ -28,6 +28,7 @@
       }
     },
     { "package": "./opencode-zh-bundle/plugins/opencode-skill-panel", "options": { "skillPanelMaxUsed": 8, "skillPanelDefaultOpen": true } },
-    "./opencode-zh-bundle/plugins/opencode-ssh-workshop"
+    "./opencode-zh-bundle/plugins/opencode-ssh-workshop",
+    "./opencode-zh-bundle/plugins/opencode-wallpaper"
   ]
 }
