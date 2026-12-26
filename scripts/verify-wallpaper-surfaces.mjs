@@ -35,8 +35,8 @@ try {
   const { char, bg, fg } = frame.buffers
   const at = 60 + 40
   assert.equal(char[40], 32)
-  assert.equal(char[at], 0x2502)
-  assert.deepEqual(fg.slice(at * 4, at * 4 + 4), color('#ffffff').buffer)
+  assert.equal(char[at], 32, "sidebar padding should remain blank")
+  assert.deepEqual(fg.slice(at * 4, at * 4 + 4), text.buffer)
   assert.deepEqual(bg.slice(at * 4, at * 4 + 4), transparent.buffer)
   assert.equal(char[3 * 60 + 40], 65)
 } finally { frame.destroy() }
