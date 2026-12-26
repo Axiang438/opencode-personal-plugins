@@ -158,10 +158,15 @@ export function revealBackground(context: Context) {
     if (!scrim) {
       const border = readColor(context.theme.border?.base)
       const panelKey = panel && colorKey(panel.r, panel.g, panel.b)
+      // The prompt and hovered tool cards share the raised high surface.
+      const high = readColor(context.theme.background.raised?.high)
+      const highKey = high && colorKey(high.r, high.g, high.b)
       for (let i = 0; i < bg.length; i += 4) {
         const key = colorKey(bg[i] & 255, bg[i + 1] & 255, bg[i + 2] & 255)
         const alpha = bg[i + 3] & 255
-        if (!(key === baseKey && alpha === baseA) && !(key === panelKey && alpha === panel?.a)) continue
+        const visibleSurface = (key === baseKey && alpha === baseA) ||
+          (key === panelKey && alpha === panel?.a) || (key === highKey && alpha === high?.a)
+        if (!visibleSurface) continue
         const glyph = char[i / 4]
         if (border && glyph >= 0x2500 && glyph <= 0x257f &&
             (fg[i] & 255) === border.r && (fg[i + 1] & 255) === border.g && (fg[i + 2] & 255) === border.b) {

@@ -13,8 +13,16 @@ const cells = colors => Uint16Array.from(colors.flatMap(c => [...c.buffer]))
 const buffers = { bg: cells([base, panel, panel, input, diff]), fg: cells([text, text, border, text, text]), char: Uint32Array.from([32, 65, 0x2502, 32, 43]) }
 paint({ width: 5, height: 1, buffers })
 const transparent = RGBA.defaultBackground()
-assert.deepEqual(buffers.bg, cells([transparent, transparent, transparent, input, diff]), 'code and sidebar should show wallpaper, not input or diff highlighting')
+assert.deepEqual(buffers.bg, cells([transparent, transparent, transparent, transparent, diff]), 'input, code and sidebar should show wallpaper without losing diff highlighting')
 assert.deepEqual(buffers.fg, cells([text, text, color('#ffffff'), text, text]), 'only separator should turn white')
+
+// Repaint the same code cell as the pointer enters and leaves the tool card.
+for (const surface of [panel, input, panel]) {
+  buffers.bg.set(surface.buffer, 4)
+  paint({ width: 5, height: 1, buffers })
+  assert.deepEqual(buffers.bg.slice(4, 8), transparent.buffer, 'hover should not hide wallpaper')
+  assert.deepEqual(buffers.fg.slice(4, 8), text.buffer)
+}
 
 const frame = OptimizedBuffer.create(60, 10, 'wcwidth')
 try {
