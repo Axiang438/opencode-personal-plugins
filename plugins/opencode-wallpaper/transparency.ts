@@ -168,6 +168,15 @@ export function revealBackground(context: Context) {
           (key === panelKey && alpha === panel?.a) || (key === highKey && alpha === high?.a)
         if (!visibleSurface) continue
         const glyph = char[i / 4]
+        // OpenCode draws the prompt's bottom as ╹ followed by a row of ▀
+        // in the prompt fill color. Clearing the background alone leaves this ink.
+        if (glyph === 0x2579) {
+          const start = i / 4 + 1
+          const limit = start + width - 1 - ((start - 1) % width)
+          let end = start
+          while (end < limit && char[end] === 0x2580) end++
+          if (end - start >= 8) char.fill(32, start, end)
+        }
         if (border && glyph >= 0x2500 && glyph <= 0x257f &&
             (fg[i] & 255) === border.r && (fg[i + 1] & 255) === border.g && (fg[i + 2] & 255) === border.b) {
           fg.set(white.buffer, i)

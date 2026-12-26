@@ -40,4 +40,20 @@ try {
   assert.deepEqual(bg.slice(at * 4, at * 4 + 4), transparent.buffer)
   assert.equal(char[3 * 60 + 40], 65)
 } finally { frame.destroy() }
-console.log('Wallpaper panel and separator checks passed')
+
+// OpenCode paints the bottom of the prompt with foreground upper half blocks.
+const edge = OptimizedBuffer.create(60, 10, 'wcwidth')
+try {
+  renderer.root = undefined
+  for (let x = 1; x < 48; x++) edge.setCell(x, 8, '▀', input, base)
+  edge.setCell(0, 8, '╹', text, base)
+  edge.setCell(50, 8, '▀', input, base)
+  for (let x = 1; x < 48; x++) edge.setCell(x, 7, '▀', text, base)
+  paint(edge)
+  const { char } = edge.buffers
+  assert.ok(char.slice(481, 528).every(c => c === 32), 'prompt bottom edge should show wallpaper')
+  assert.equal(char[480], 0x2579)
+  assert.equal(char[530], 0x2580)
+  assert.equal(char[421], 0x2580)
+} finally { edge.destroy() }
+console.log('Wallpaper panel, separator and prompt edge checks passed')
